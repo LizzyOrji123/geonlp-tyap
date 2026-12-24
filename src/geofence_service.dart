@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Dependency-free geofence geometry and prompt-context selection.
 ///
 /// A Flutter host application is responsible for obtaining and validating
@@ -48,13 +50,13 @@ class GeoFence {
     final latitudeDelta = _radians(point.latitude - latitude);
     final longitudeDelta = _radians(point.longitude - longitude);
 
-    final sinLatitude = _sin(latitudeDelta / 2);
-    final sinLongitude = _sin(longitudeDelta / 2);
+    final sinLatitude = math.sin(latitudeDelta / 2);
+    final sinLongitude = math.sin(longitudeDelta / 2);
     final haversine =
         sinLatitude * sinLatitude +
-        _cos(latitude1) * _cos(latitude2) * sinLongitude * sinLongitude;
+        math.cos(latitude1) * math.cos(latitude2) * sinLongitude * sinLongitude;
     final boundedHaversine = haversine.clamp(0.0, 1.0);
-    return 2 * earthRadiusMeters * _asin(_sqrt(boundedHaversine));
+    return 2 * earthRadiusMeters * math.asin(math.sqrt(boundedHaversine));
   }
 }
 
@@ -77,29 +79,4 @@ GeoFence? selectGeofence(GeoPoint point, Iterable<GeoFence> geofences) {
   return selected;
 }
 
-double _radians(double degrees) => degrees * 3.141592653589793 / 180;
-double _sin(double value) => _trig(value, 'sin');
-double _cos(double value) => _trig(value, 'cos');
-double _asin(double value) => _inverseTrig(value, 'asin');
-double _sqrt(double value) => _root(value);
-
-double _trig(double value, String operation) => _math(value, operation);
-double _inverseTrig(double value, String operation) => _math(value, operation);
-double _root(double value) => _math(value, 'sqrt');
-
-double _math(double value, String operation) {
-  // Dart's core library does not expose trigonometric functions, so these
-  // operations are supplied by dart:math below via the imported helpers.
-  switch (operation) {
-    case 'sin':
-      return _sinCore(value);
-    case 'cos':
-      return _cosCore(value);
-    case 'asin':
-      return _asinCore(value);
-    case 'sqrt':
-      return _sqrtCore(value);
-    default:
-      throw ArgumentError.value(operation, 'operation');
-  }
-}
+double _radians(double degrees) => degrees * math.pi / 180;
