@@ -1,0 +1,14 @@
+flowchart TD
+    A[Facilitator opens project app] --> B{Location permission granted?}
+    B -- No --> C[Explain purpose and offer manual context selection]
+    B -- Yes --> D[Evaluate an authorized location sample]
+    D --> E{Eligible geofence?}
+    E -- No --> F[Keep neutral prompt queue]
+    E -- Yes --> G[Select matching context prompt queue]
+    C --> H{Separate recording consent?}
+    F --> H
+    G --> H
+    H -- No --> I[Continue without audio capture]
+    H -- Yes --> J[Record through platform audio adapter]
+    I --> K[Review and export only under approved workflow]
+    J --> K
